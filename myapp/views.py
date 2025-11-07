@@ -86,3 +86,104 @@ def test(request):
 
     return render(request,'myapp/test.html')
 
+def import_data(request):
+    """
+    从MongoDB导入数据到SQLite视图函数
+    :param request:
+    :return:
+    """
+    from .models import MySQLJob
+    import time
+
+    start_time = time.time()
+    imported_count = 0
+
+    # 从MongoDB获取所有数据
+    mongo_data = zhilian.objects.all()
+
+    # 批量导入到SQLite
+    for item in mongo_data:
+        # 创建SQLite记录
+        mysql_job = MySQLJob(
+            jobType=item.jobType,
+            jobName=item.jobName,
+            emplType=item.emplType,
+            eduLevel=item.eduLevel,
+            companyName=item.companyName,
+            salary=str(item.salary),
+            welfare=str(item.welfare),
+            city=item.city,
+            workingExp=str(item.workingExp),
+            infoComLink=item.infoComLink,
+            positionUrl=item.positionUrl,
+            extractSkillTag=str(item.extractSkillTag),
+            releaseTime=item.releaseTime
+        )
+        mysql_job.save()
+        imported_count += 1
+
+    end_time = time.time()
+    import_time = round(end_time - start_time, 2)
+
+    return render(request, 'myapp/import_status.html', {
+        'imported_count': imported_count,
+        'import_time': import_time
+    })
+
+def table_data(request):
+    """
+    表格数据展示视图函数
+    :param request:
+    :return:
+    """
+    from django.core.paginator import Paginator
+    import pandas as pd
+    from django.http import HttpResponse
+    import io
+    from .models import MySQLJob
+
+    # 获取所有职位数据
+    job_data = MySQLJob.objects.all()
+
+    # 分页处理
+    paginator = Paginator(job_data, 20)  # 每页20条数据
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    # 下载功能处理
+    if request.GET.get('download'):
+        # 将数据转换为DataFrame
+        data_list = []
+        for job in job_data:
+            data_list.append({
+                'jobType': job.jobType,
+                'jobName': job.jobName,
+                'emplType': job.emplType,
+                'eduLevel': job.eduLevel,
+                'companyName': job.companyName,
+                'salary': job.salary,
+                'welfare': job.welfare,
+                'city': job.city,
+                'workingExp': job.workingExp,
+                'infoComLink': job.infoComLink,
+                'positionUrl': job.positionUrl,
+                'extractSkillTag': job.extractSkillTag,
+                'releaseTime': job.releaseTime
+            })
+        df = pd.DataFrame(data_list)
+
+        # 导出为CSV或Excel
+        file_format = request.GET.get('format', 'csv')
+        if file_format == 'csv':
+            response = HttpResponse(content_type='text/csv')
+            response['Content-Disposition'] = 'attachment; filename="job_data.csv"'
+            df.to_csv(path_or_buf=response, index=False, encoding='utf-8-sig')
+            return response
+        elif file_format == 'excel':
+            response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            response['Content-Disposition'] = 'attachment; filename="job_data.xlsx"'
+            df.to_excel(excel_writer=response, index=False, engine='openpyxl')
+            return response
+
+    return render(request, 'myapp/table_data.html', {'page_obj': page_obj})
+

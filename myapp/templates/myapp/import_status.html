@@ -1,0 +1,28 @@
+{% extends 'myapp/home.html' %}
+{% load static %}
+{% block content %}
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">数据导入状态</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-success">
+                                <h4 class="alert-heading">导入成功！</h4>
+                                <p>共导入 <strong>{{ imported_count }}</strong> 条数据</p>
+                                <p>导入耗时：<strong>{{ import_time }}</strong> 秒</p>
+                                <hr>
+                                <p class="mb-0">
+                                    <a href="{% url 'myapp:table_data' %}" class="btn btn-primary">查看表格数据</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'myapp/home.html' %}
+{% load static %}
+{% block content %}
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">职位数据表格</h3>
+                            <div class="card-tools">
+                                <a href="?download=1&format=csv" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-download"></i> 下载CSV
+                                </a>
+                                <a href="?download=1&format=excel" class="btn btn-success btn-sm">
+                                    <i class="fas fa-download"></i> 下载Excel
+                                </a>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body table-responsive p-0">
+                            <table class="table table-hover text-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>职位类型</th>
+                                        <th>职位名称</th>
+                                        <th>雇佣类型</th>
+                                        <th>学历要求</th>
+                                        <th>公司名称</th>
+                                        <th>薪资</th>
+                                        <th>福利</th>
+                                        <th>城市</th>
+                                        <th>工作经验</th>
+                                        <th>发布时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in page_obj %}
+                                    <tr>
+                                        <td>{{ job.jobType }}</td>
+                                        <td>{{ job.jobName }}</td>
+                                        <td>{{ job.emplType }}</td>
+                                        <td>{{ job.eduLevel }}</td>
+                                        <td>{{ job.companyName }}</td>
+                                        <td>{{ job.salary }}</td>
+                                        <td>{{ job.welfare }}</td>
+                                        <td>{{ job.city }}</td>
+                                        <td>{{ job.workingExp }}</td>
+                                        <td>{{ job.releaseTime }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- /.card-body -->
+                        <div class="card-footer clearfix">
+                            <ul class="pagination pagination-sm m-0 float-right">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+                                {% endif %}
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                    {% else %}
+                                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                    {% endif %}
+                                {% endfor %}
+                                {% if page_obj.has_next %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- /.card -->
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
